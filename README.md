@@ -122,7 +122,7 @@ Duplicate a project card and update:
 ### 6. **Set Up Contact Form**
 For fully functional contact forms, you'll need:
 - Backend service (Node.js, Python, etc.)
-- Email service (SendGrid, Gmail API, etc.)
+- Email service (Resend HTTPS API for the included Render backend)
 - Or use services like Formspree, EmailJS
 
 ### 7. **Add Social Links**
@@ -206,10 +206,10 @@ Edit footer social links with your actual URLs:
 Before deploying the frontend, update the production backend URL in `api-service.js`:
 
 ```javascript
-const PROD_API_BASE_URL = 'https://your-backend-name.onrender.com/api';
+const PROD_API_BASE_URL = 'https://portfolio-contact-backend.onrender.com/api';
 ```
 
-Replace it with your actual deployed Render backend URL, then redeploy the frontend.
+If Render shows a different service URL, use that exact URL. Configure the backend's `MONGODB_URI`, `RESEND_API_KEY`, verified `EMAIL_FROM`, and `ADMIN_EMAIL` in Render; never put the email API key in frontend code.
 
 ## Customization Ideas 💭
 

@@ -274,8 +274,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const contactForm = document.querySelector('.contact-form');
 
     if (contactForm) {
+        let submissionInProgress = false;
+        let retrySubmission = null;
+
         contactForm.addEventListener('submit', async function (e) {
             e.preventDefault();
+            if (submissionInProgress) return;
 
             const nameInput = this.querySelector('input[name="name"]');
             const emailInput = this.querySelector('input[name="email"]');
@@ -319,6 +323,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 messageInput?.focus();
                 return;
             }
+            if (message.length < 10) {
+                setStatus('Please enter a message with at least 10 characters.', 'error');
+                messageInput?.focus();
+                return;
+            }
 
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(email)) {
@@ -327,24 +336,48 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            try {
-                const originalText = submitBtn.textContent;
+            const submittedValues = { name, email, subject, message };
+            const submissionSignature = JSON.stringify(submittedValues);
+            if (!retrySubmission || retrySubmission.signature !== submissionSignature) {
+                const submissionId = window.crypto?.randomUUID
+                    ? window.crypto.randomUUID()
+                    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                retrySubmission = { signature: submissionSignature, id: submissionId };
+            }
+
+            const originalText = submitBtn?.textContent || 'Send Message';
+            submissionInProgress = true;
+            if (submitBtn) {
                 submitBtn.textContent = 'Sending...';
                 submitBtn.disabled = true;
-                setStatus('Sending your message...', '');
+            }
+            this.setAttribute('aria-busy', 'true');
+            setStatus('Sending your message...', '');
 
-                await sendContactMessage(name, email, subject, message);
+            try {
+                await sendContactMessage(name, email, subject, message, retrySubmission.id);
 
-                setStatus(`Thank you ${name}! Your message has been sent successfully.`, 'success');
-                this.reset();
-                nameInput.focus();
-
-                submitBtn.textContent = originalText;
-                submitBtn.disabled = false;
+                setStatus(`Thank you ${name}! Your message was accepted for delivery.`, 'success');
+                const currentValues = {
+                    name: nameInput?.value.trim() || '',
+                    email: emailInput?.value.trim() || '',
+                    subject: subjectInput?.value.trim() || '',
+                    message: messageInput?.value.trim() || ''
+                };
+                if (JSON.stringify(currentValues) === submissionSignature) {
+                    this.reset();
+                    retrySubmission = null;
+                    nameInput?.focus();
+                }
             } catch (error) {
                 setStatus(`Error sending message: ${error.message}`, 'error');
-                submitBtn.textContent = 'Send Message';
-                submitBtn.disabled = false;
+            } finally {
+                submissionInProgress = false;
+                this.removeAttribute('aria-busy');
+                if (submitBtn) {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }
             }
         });
     }

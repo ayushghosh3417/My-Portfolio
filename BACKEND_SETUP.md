@@ -1,47 +1,31 @@
-# Quick Start - Backend Setup
+# Contact Backend Setup
 
-## 1. Install Dependencies
+The contact form stores messages in MongoDB and sends the notification through the Resend HTTPS API. Do not put the Resend key in frontend files.
+
+## Local setup
+
+1. Create `backend/.env` from `backend/.env.example`.
+2. Set `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, and `ADMIN_EMAIL`.
+3. Verify the sender domain/address in Resend before sending real messages.
+4. Start MongoDB, then run:
+
 ```bash
 cd backend
 npm install
-```
-
-## 2. Configure `.env` File
-Edit `backend/.env`:
-```
-MONGODB_URI=mongodb://localhost:27017/portfolio-contacts
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASSWORD=your_app_password
-ADMIN_EMAIL=your_email@gmail.com
-```
-
-## 3. Get Gmail App Password
-1. Go to [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-2. Select Mail + Windows Computer
-3. Copy the 16-character password
-4. Paste into `EMAIL_PASSWORD` in `.env`
-
-## 4. Start MongoDB
-```bash
-mongod
-# In another terminal window, continue with step 5
-```
-
-## 5. Start Backend Server
-```bash
 npm run dev
 ```
 
-You should see:
-```
-✓ MongoDB connected
-✓ Server running on http://localhost:5000
-✓ Contact API available at http://localhost:5000/api/contact
-```
+The API listens on `http://localhost:5000`. `GET /api/health` returns `200` only when MongoDB and the required email settings are present.
 
-## 6. Test It
-Open your portfolio in browser and submit the contact form!
+## Production setup
 
----
+Deploy the backend using the root `render.yaml`. In the Render service environment, set:
 
-**That's it!** Your contact form now has a working backend with email notifications! 🚀
+- `MONGODB_URI`
+- `RESEND_API_KEY`
+- `EMAIL_FROM` (a sender verified with Resend)
+- `ADMIN_EMAIL` (the inbox that receives contact messages)
+
+The API key must remain in Render’s environment settings. The included Render Free plan blocks outbound SMTP ports; the backend uses HTTPS for email delivery instead.
+
+After deployment, open `https://portfolio-contact-backend.onrender.com/api/health`. It should return HTTP 200 with `status: "ready"` before testing the contact form.

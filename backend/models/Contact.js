@@ -11,10 +11,7 @@ const contactSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Please provide your email'],
         lowercase: true,
-        match: [
-            /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-            'Please provide a valid email address'
-        ]
+        match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please provide a valid email address']
     },
     subject: {
         type: String,
@@ -27,6 +24,23 @@ const contactSchema = new mongoose.Schema({
         required: [true, 'Please provide your message'],
         minlength: [10, 'Message must be at least 10 characters'],
         maxlength: [5000, 'Message cannot exceed 5000 characters']
+    },
+    submissionId: {
+        type: String,
+        maxlength: 200,
+        unique: true,
+        sparse: true
+    },
+    deliveryStatus: {
+        type: String,
+        enum: ['pending', 'sent', 'failed'],
+        default: 'pending'
+    },
+    providerMessageId: {
+        type: String
+    },
+    deliveredAt: {
+        type: Date
     },
     createdAt: {
         type: Date,
